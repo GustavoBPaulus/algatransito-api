@@ -1,0 +1,44 @@
+version: "3.8"
+
+services:
+  db:
+    image: postgres:12.20-alpine3.20
+    container_name: db
+    env_file:
+      - ./dockerConfigs/db/.env
+    ports:
+      - "5433:5432" # Vincular a porta 5433 da máquina host com a 5432 dodoc container
+    networks:
+      - "algatransito-network"
+    volumes:
+      - db_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready", "-d", "localhost"]
+      interval: 30s
+      timeout: 60s
+      retries: 5
+      start_period: 80s
+  algatransito-api:
+    build:
+      context: .
+      dockerfile: multistage.Dockerfile
+      #dockerfile: Dockerfile
+    container_name: algatransito-api
+    ports:
+      - 8080:8080
+    networks:
+      - "algatransito-network"
+    environment:
+      DB_HOST: "db"
+    depends_on:
+      db:
+        condition: service_healthy
+
+
+networks:
+  algatransito-network:
+     driver: bridge
+volumes:
+  db_data:
+
+
