@@ -33,6 +33,8 @@ services:
     depends_on:
       db:
         condition: service_healthy
+    profiles:
+      - prod
 
 
 networks:
@@ -41,4 +43,4 @@ networks:
 volumes:
   db_data:
 
-
+#rodar prod docker compose --profile prod up -d --build
